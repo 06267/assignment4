@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课堂考勤</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+    body {
+      background-color: #f4f7fa;
+      padding: 30px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #00000015;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #222;
+    }
+    .add-student {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn-add {
+      background: #2563eb;
+      color: white;
+    }
+    .btn-present {
+      background: #10b981;
+      color: white;
+    }
+    .btn-absent {
+      background: #ef4444;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: center;
+    }
+    th {
+      background-color: #eef2ff;
+    }
+    .present {
+      color: #10b981;
+      font-weight: bold;
+    }
+    .absent {
+      color: #ef4444;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>课堂考勤模块</h2>
+    <div class="add-student">
+      <input type="text" id="stuId" placeholder="输入学号">
+      <input type="text" id="stuName" placeholder="输入学生姓名">
+      <button class="btn-add" onclick="addStudent()">添加学生</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>学号</th>
+          <th>姓名</th>
+          <th>考勤状态</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <!-- 学生数据JS渲染 -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // 学生列表
+    let studentList = [];
+
+    // 添加学生
+    function addStudent() {
+      const idInput = document.getElementById("stuId");
+      const nameInput = document.getElementById("stuName");
+      const stuId = idInput.value.trim();
+      const stuName = nameInput.value.trim();
+      if (!stuId || !stuName) {
+        alert("学号和姓名不能为空！");
+        return;
+      }
+      studentList.push({
+        id: stuId,
+        name: stuName,
+        status: "未考勤"
+      });
+      idInput.value = "";
+      nameInput.value = "";
+      renderTable();
+    }
+
+    // 设置出勤
+    function setPresent(index) {
+      studentList[index].status = "出勤";
+      renderTable();
+    }
+    // 设置缺席
+    function setAbsent(index) {
+      studentList[index].status = "缺席";
+      renderTable();
+    }
+
+    // 渲染表格
+    function renderTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      studentList.forEach((stu, idx) => {
+        let statusClass = "";
+        if (stu.status === "出勤") statusClass = "present";
+        if (stu.status === "缺席") statusClass = "absent";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${stu.id}</td>
+          <td>${stu.name}</td>
+          <td class="${statusClass}">${stu.status}</td>
+          <td>
+            <button class="btn-present" onclick="setPresent(${idx})">出勤</button>
+            <button class="btn-absent" onclick="setAbsent(${idx})">缺席</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      })
+    }
+  </script>
+</body>
+</html>
